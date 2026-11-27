@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Niche Cafe & Custom Drink Tracker</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f6f2ed; color: #2c1e16; max-width: 850px; margin: 40px auto; padding: 0 20px; }
+        h1 { text-align: center; color: #4a2c18; }
+        .stats { display: flex; gap: 15px; margin-bottom: 25px; }
+        .stat-card { flex: 1; background: #fff; padding: 15px; border-radius: 10px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .stat-card h3 { margin: 0; font-size: 0.9rem; color: #7a5c49; }
+        .stat-card p { margin: 5px 0 0; font-size: 1.5rem; font-weight: bold; color: #3b2314; }
+        .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 25px; }
+        form.add-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+        input, select, button { padding: 10px; border: 1px solid #d6c7bc; border-radius: 6px; font-size: 0.95rem; }
+        button { background: #5c3a21; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #432815; }
+        .filter-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .drink-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee4dc; }
+        .drink-item:last-child { border-bottom: none; }
+        .badge { background: #efe6dd; padding: 3px 8px; border-radius: 12px; font-size: 0.8rem; color: #5c3a21; margin-left: 6px; }
+        .actions { display: flex; gap: 8px; }
+        .btn-edit { background: #8c6239; text-decoration: none; color: white; padding: 6px 12px; border-radius: 5px; font-size: 0.85rem; }
+        .btn-del { background: #b83b3b; padding: 6px 12px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <h1>☕ Niche Cafe & Custom Drink Tracker</h1>
+
+    <div class="stats">
+        <div class="stat-card"><h3>Total Logged</h3><p>{{ total_drinks }}</p></div>
+        <div class="stat-card"><h3>Avg Drink Price</h3><p>${{ "%.2f"|format(avg_price) }}</p></div>
+        <div class="stat-card"><h3>Est. Caffeine</h3><p>{{ total_caffeine }} mg</p></div>
+    </div>
+
+    <div class="card">
+        <h3>Log a Custom Drink</h3>
+        <form class="add-form" method="POST">
+            <input type="text" name="cafe" placeholder="Cafe (e.g., Detroit Perk)" required>
+            <input type="text" name="name" placeholder="Drink Name" required>
+            <input type="text" name="milk" placeholder="Milk (e.g., Oat Milk)">
+            <input type="number" name="shots" placeholder="Shots" min="0" required>
+            <input type="number" step="0.01" name="price" placeholder="Price ($)" min="0" required>
+            <button type="submit">+ Add Drink</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="filter-bar">
+            <h3 style="margin:0;">Saved Orders</h3>
+            <form method="GET">
+                <select name="cafe" onchange="this.form.submit()">
+                    <option value="">All Cafes</option>
+                    {% for cafe in cafes %}
+                        <option value="{{ cafe }}" {% if cafe == selected_cafe %}selected{% endif %}>{{ cafe }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        {% for drink in drinks %}
+        <div class="drink-item">
+            <div>
+                <strong>{{ drink[2] }}</strong> <span class="badge">{{ drink[1] }}</span><br>
+                <small style="color:#6e5444;">{{ drink[3] }} • {{ drink[4] }} shot(s) ({{ drink[4]*63 }}mg) • <strong>${{ "%.2f"|format(drink[5]) }}</strong></small>
+            </div>
+            <div class="actions">
+                <a href="/edit/{{ drink[0] }}" class="btn-edit">Edit</a>
+                <form action="/delete/{{ drink[0] }}" method="POST" style="margin:0;">
+                    <button type="submit" class="btn-del">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+            <p style="color:#7a5c49; text-align:center;">No drinks logged yet. Add your favorite order above!</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
